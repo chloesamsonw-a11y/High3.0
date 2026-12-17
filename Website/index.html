@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d18">
+    <meta name="description" content="High3.0 — private AI conversations powered by a locally hosted Qwen3-14B model.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <title>High3.0 — Private AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <script src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="High3.0 home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>High<span class="brand-accent">3.0</span></span>
+      </a>
+      <div class="topbar-right">
+        <span id="status-chip" class="status-chip"><span class="status-dot"></span>        <span id="status-label">Offline</span></span>
+        <a class="support-link" href="mailto:pricedmoonlight@gmail.com">Support</a>
+      </div>
+    </header>
+
+    <main>
+      <section id="offline-view" class="status-view" aria-labelledby="offline-title">
+        <div class="status-orb offline-orb" aria-hidden="true"><span></span></div>
+        <p class="eyebrow">HIGH3.0 · CLOUD AI</p>
+        <h1 id="offline-title">High3.0 is<br><span class="muted-title">currently unavailable.</span></h1>
+        <p class="status-copy">The AI worker is not active right now. High3.0 will never pretend to be online.</p>
+        <div class="support-card">
+          <span class="support-icon" aria-hidden="true">↗</span>
+          <div>
+            <span class="support-label">Please contact customer support at:</span>
+            <a href="mailto:pricedmoonlight@gmail.com">pricedmoonlight@gmail.com</a>
+          </div>
+        </div>
+        <button id="offline-auth-toggle" class="button secondary-button" type="button">Sign in or create account</button>
+        <p id="offline-detail" class="fine-print" aria-live="polite"></p>
+      </section>
+
+      <section id="initializing-view" class="status-view initializing-view" aria-labelledby="initializing-title" hidden>
+        <div class="status-orb loading-orb" aria-hidden="true"><span></span></div>
+        <p class="eyebrow">HIGH3.0 · CLOUD AI</p>
+        <h1 id="initializing-title">Preparing<span class="ellipsis">...</span></h1>
+        <p class="status-copy">High3.0 is starting on a temporary cloud runner.</p>
+        <div class="download-card">
+          <div class="download-heading">
+            <span class="download-icon" aria-hidden="true">↓</span>
+            <span id="download-heading">Downloading High3.0</span>
+          </div>
+          <div class="download-stats">
+            <strong id="download-size">0.00 GB / size unknown</strong>
+            <span id="download-percent">—</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="High3.0 model download progress" aria-valuemin="0" aria-valuemax="100">
+            <span id="download-progress"></span>
+          </div>
+          <div class="stage-row">
+            <span class="stage-indicator"></span>
+            <span id="stage-label" aria-live="polite">Checking runner resources</span>
+          </div>
+          <p class="fine-print">Progress and total size are reported by the actual model download.</p>
+        </div>
+      </section>
+
+      <section id="auth-view" class="auth-view" aria-labelledby="auth-title" hidden>
+        <div class="auth-intro">
+          <div class="status-orb ready-orb" aria-hidden="true"><span></span></div>
+          <p class="eyebrow">YOUR PRIVATE AI SPACE</p>
+          <h1 id="auth-title">A clearer way<br>to think.</h1>
+          <p class="status-copy">Conversations and files are isolated to your account. AI requests are processed by a scheduled High3.0 runner.</p>
+          <div class="privacy-note"><span aria-hidden="true">◈</span> Your account data stays in your private workspace.</div>
+        </div>
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist" aria-label="Account options">
+            <button id="signin-tab" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign in</button>
+            <button id="signup-tab" class="auth-tab" type="button" role="tab" aria-selected="false">Create account</button>
+          </div>
+          <form id="auth-form">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128">
+            <button id="auth-submit" class="button button-primary full-button" type="submit">Sign in</button>
+          </form>
+          <div id="signed-in-panel" class="signed-in-panel" hidden>
+            <p id="signed-in-label"></p>
+            <p class="fine-print">Requests are saved securely while High3.0 is offline and processed during a future worker session. Replies are not immediate.</p>
+            <button id="auth-clear-memory-button" class="button secondary-button full-button" type="button">Clear saved memory</button>
+            <button id="auth-delete-account-button" class="button secondary-button full-button" type="button">Request account deletion</button>
+            <button id="auth-signout-button" class="button secondary-button full-button" type="button">Sign out</button>
+          </div>
+          <p id="auth-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+          <p class="fine-print">Passwords are handled by Supabase Auth and are never stored in High3.0.</p>
+        </div>
+      </section>
+
+      <section id="chat-view" class="chat-layout" hidden aria-label="High3.0 account">
+        <aside class="sidebar">
+          <button id="new-conversation" class="button new-chat-button" type="button"><span>＋</span> New conversation</button>
+          <div class="sidebar-label">YOUR CONVERSATIONS</div>
+          <nav id="conversation-list" class="conversation-list" aria-label="Conversation history"></nav>
+          <div class="sidebar-bottom">
+            <div class="usage-card">
+              <div class="usage-heading"><span>Workspace</span><span id="workspace-usage">Loading…</span></div>
+              <div class="usage-track"><span id="workspace-progress"></span></div>
+              <label class="upload-button" for="workspace-upload">＋ Add a file (up to 100 MB)</label>
+              <input id="workspace-upload" type="file" hidden>
+              <div id="workspace-files" class="workspace-files"></div>
+            </div>
+            <div class="memory-card">
+              <div class="memory-card-heading">Saved memory</div>
+              <div id="memory-list" class="memory-list">No saved memories.</div>
+            </div>
+            <div class="profile-row">
+              <span id="profile-avatar" class="avatar">H</span>
+              <div class="profile-meta"><strong id="profile-name">Your account</strong><span>High3.0 member</span></div>
+              <button id="delete-account-button" class="icon-button danger-icon" type="button" aria-label="Delete account" title="Delete account">×</button>
+              <button id="signout-button" class="icon-button" type="button" aria-label="Sign out" title="Sign out">↗</button>
+            </div>
+          </div>
+        </aside>
+        <section class="conversation-panel">
+          <div class="chat-topbar">
+            <div>
+              <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-expanded="false" aria-label="Open account sidebar">☰</button>
+              <span class="chat-model-name">High3.0</span>
+              <span class="model-caption">Qwen3-14B · local inference</span>
+            </div>
+            <div class="chat-top-actions">
+              <label class="preference-control">Tone
+                <select id="tone-preference" aria-label="Preferred response tone">
+                  <option value="balanced">Balanced</option>
+                  <option value="friendly">Friendly</option>
+                  <option value="direct">Direct</option>
+                  <option value="formal">Formal</option>
+                </select>
+              </label>
+              <label class="preference-control">Detail
+                <select id="verbosity-preference" aria-label="Preferred response detail">
+                  <option value="balanced">Balanced</option>
+                  <option value="concise">Concise</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+              </label>
+              <button id="clear-memory" class="text-button" type="button">Clear saved memory</button>
+            </div>
+          </div>
+          <div id="messages" class="messages" aria-live="polite" aria-label="Conversation messages">
+            <div id="welcome-panel" class="welcome-panel">
+              <div class="welcome-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p class="eyebrow">READY WHEN YOU ARE</p>
+              <h2>What would you like<br>to work through?</h2>
+              <p>High3.0 runs Qwen3-14B directly on a temporary Actions runner. If the worker is offline, requests wait securely for a future session.</p>
+            </div>
+          </div>
+          <div class="composer-wrap">
+            <p id="worker-notice" class="worker-notice" role="status"></p>
+            <form id="chat-form" class="composer">
+              <label class="visually-hidden" for="message-input">Message High3.0</label>
+              <textarea id="message-input" rows="1" maxlength="4000" placeholder="Message High3.0…" required></textarea>
+              <button id="send-button" class="send-button" type="submit" aria-label="Send message" disabled>↑</button>
+            </form>
+            <div class="composer-footer"><span>Never share passwords or highly sensitive information.</span><span>Up to 4,000 characters</span></div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

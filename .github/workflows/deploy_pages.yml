@@ -1,0 +1,56 @@
+name: Deploy High3.0 website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Website/**
+      - .github/workflows/deploy_pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare static website and runtime config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p _site
+          cp Website/index.html Website/style.css Website/app.js Website/config.js _site/
+          python - <<'PY'
+          import json, os
+          config = {
+              "supabaseUrl": os.environ.get("SUPABASE_URL", "").rstrip("/"),
+              "supabaseAnonKey": os.environ.get("SUPABASE_ANON_KEY", ""),
+          }
+          with open("_site/config.js", "w", encoding="utf-8") as handle:
+              handle.write("window.HIGH3_CONFIG = ")
+              json.dump(config, handle)
+              handle.write(";\n")
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

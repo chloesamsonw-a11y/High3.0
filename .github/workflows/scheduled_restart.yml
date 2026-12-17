@@ -1,0 +1,14 @@
+name: High3.0 scheduled worker session
+
+on:
+  schedule:
+    - cron: "37 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    uses: ./.github/workflows/ai_worker.yml
+    secrets: inherit

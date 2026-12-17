@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+Website/runtime-config.js
+Workspaces/*
+!Workspaces/.gitkeep
+Memory/*
+!Memory/.gitkeep
+Accounts/*
+!Accounts/README.md
+!Accounts/.gitkeep

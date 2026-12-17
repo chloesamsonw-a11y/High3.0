@@ -1,0 +1,7 @@
+{
+  "name": "High3.0",
+  "underlying_model": "Qwen3-14B",
+  "model_format": "GGUF",
+  "quantization": "Q4_K_M",
+  "identity_is_protected": true
+}

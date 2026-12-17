@@ -1,0 +1,11 @@
+project_id = "high3"
+
+[db]
+major_version = 15
+
+[db.migrations]
+enabled = true
+schema_paths = ["./migrations/*.sql"]
+
+[db.seed]
+enabled = false

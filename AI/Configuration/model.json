@@ -1,0 +1,9 @@
+{
+  "product": "High3.0",
+  "model_id": "Qwen/Qwen3-14B-GGUF",
+  "revision": "main",
+  "filename": "Qwen3-14B-Q4_K_M.gguf",
+  "quantization": "Q4_K_M",
+  "context_size": 4096,
+  "memory_safety_bytes": 1610612736
+}

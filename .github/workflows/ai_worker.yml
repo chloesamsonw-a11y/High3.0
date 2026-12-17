@@ -1,0 +1,61 @@
+name: High3.0 AI worker
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      SUPABASE_URL:
+        required: true
+      SUPABASE_SERVICE_ROLE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: high3-worker-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  worker:
+    runs-on: ${{ vars.HIGH3_RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Process privacy deletion requests before model setup
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -m Scripts.worker --maintenance-only
+      - name: Install llama.cpp build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends build-essential cmake libopenblas-dev pkg-config python3-dev
+      - name: Restore the model download cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/high3/models
+          key: high3-model-${{ runner.os }}-${{ hashFiles('AI/Configuration/model.json') }}
+      - name: Preflight model size, runner memory, and disk
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -m AI.Installer.installer --preflight
+      - name: Install local inference engine
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Run one bounded worker session
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -m Scripts.worker --session-minutes 12 --max-tasks 5 --idle-exit-seconds 180
+      - name: Publish failed worker status
+        if: failure() || cancelled()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -m Scripts.state_manager --state error --stage "AI worker failed" --message "The temporary worker session failed; queued jobs are retained for recovery."
