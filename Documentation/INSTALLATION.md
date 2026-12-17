@@ -4,7 +4,7 @@
 
 High3.0 uses GitHub Pages for static files and a Supabase project for authentication, database, and private object storage. The model runs only inside GitHub Actions. Supabase is not an AI provider.
 
-1. Create a Supabase project in a region you select. Configure Auth email confirmation and a production SMTP provider if accounts will be used outside development.
+1. Create a Supabase project in a region you select. Configure Auth email confirmation and a production SMTP provider if accounts will be used outside development. To allow the **Chat without an account** button, enable **Anonymous sign-ins** in Supabase Auth.
 2. Apply `supabase/migrations/20261217000000_initial.sql` to that project's database (for example, in the Supabase SQL Editor). It creates the RLS policies, account and memory tables, 1 GiB workspace quota, private storage bucket, worker RPCs, and database triggers. Review the SQL before applying it.
 3. In repository **Settings → Secrets and variables → Actions**, add secrets:
    - `SUPABASE_URL`: the project's HTTPS API URL.
@@ -17,7 +17,7 @@ High3.0 uses GitHub Pages for static files and a Supabase project for authentica
 8. If you set or change Supabase secrets after the Pages deployment, manually run **Actions → Deploy High3.0 website → Run workflow** so the generated public config is refreshed.
 9. Open **Actions → High3.0 startup → Run workflow** to perform the initial resource check, OS preparation, model install/inference test, and one bounded worker session.
 
-The public website URL is shown in **Settings → Pages**. Signup and chat are available only while status confirms a live worker session. A static-page deployment without valid Supabase configuration intentionally displays the unavailable state.
+The public website URL is shown in **Settings → Pages**. Guest chat is available through Supabase anonymous sessions, while signed-in account features remain optional. Requests are saved even when the worker is offline and are processed by a future session. Guest or member chat is shown as active only while status confirms a live worker session. A static-page deployment without valid Supabase configuration intentionally displays the unavailable state.
 
 ## Model, memory, and caching
 

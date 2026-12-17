@@ -34,6 +34,10 @@ function bytesToGB(bytes) {
   return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
 }
 
+function isAnonymousUser() {
+  return Boolean(currentUser?.is_anonymous);
+}
+
 function workerIsActive(status) {
   return Boolean(
     status &&
@@ -146,10 +150,19 @@ function renderStatus(status) {
 
 function updateAuthPanel() {
   const signedIn = Boolean(session && currentUser);
+  const anonymous = isAnonymousUser();
   $("auth-form").hidden = signedIn;
   document.querySelector(".auth-tabs").hidden = signedIn;
+  $("auth-anonymous-button").hidden = signedIn;
   $("signed-in-panel").hidden = !signedIn;
-  if (signedIn) $("signed-in-label").textContent = `Signed in as ${currentUser.email || "your account"}`;
+  $("auth-clear-memory-button").hidden = anonymous;
+  $("auth-delete-account-button").hidden = anonymous;
+  $("delete-account-button").hidden = anonymous;
+  if (signedIn) {
+    $("signed-in-label").textContent = anonymous
+      ? "Guest chat is ready"
+      : `Signed in as ${currentUser.email || "your account"}`;
+  }
 }
 
 async function refreshStatus() {
@@ -209,6 +222,37 @@ async function submitAuth(event) {
   await refreshStatus();
 }
 
+async function startAnonymousChat() {
+  if (!supabase) {
+    showToast("Guest chat needs the Supabase public configuration.");
+    return;
+  }
+  if (session && currentUser) {
+    await loadAccount();
+    await refreshStatus();
+    return;
+  }
+  for (const id of ["continue-anonymous", "auth-anonymous-button"]) {
+    $(id).disabled = true;
+  }
+  $("auth-feedback").textContent = "";
+  const { data, error } = await supabase.auth.signInAnonymously();
+  for (const id of ["continue-anonymous", "auth-anonymous-button"]) {
+    $(id).disabled = false;
+  }
+  if (error) {
+    $("auth-feedback").textContent = "Guest chat could not be started. Anonymous sign-in may be disabled.";
+    showToast(`Guest chat unavailable: ${error.message}`);
+    return;
+  }
+  session = data.session;
+  currentUser = data.user;
+  updateAuthPanel();
+  await loadAccount();
+  await refreshStatus();
+  showToast("Guest chat started. No password or email is required.");
+}
+
 async function syncSession() {
   if (!supabase) return;
   const { data } = await supabase.auth.getSession();
@@ -230,7 +274,9 @@ async function loadAccount() {
     showToast(`Could not load profile: ${error.message}`);
     return;
   }
-  const name = data?.display_name || currentUser.email || "Your account";
+  const name = isAnonymousUser()
+    ? "Guest"
+    : data?.display_name || currentUser.email || "Your account";
   $("profile-name").textContent = name;
   $("profile-avatar").textContent = name.slice(0, 1).toUpperCase();
   const preferences = data?.preferences || {};
@@ -699,6 +745,8 @@ function initialize() {
   $("signin-tab").addEventListener("click", () => selectAuthMode("signin"));
   $("signup-tab").addEventListener("click", () => selectAuthMode("signup"));
   $("auth-form").addEventListener("submit", (event) => void submitAuth(event));
+  $("continue-anonymous").addEventListener("click", () => void startAnonymousChat());
+  $("auth-anonymous-button").addEventListener("click", () => void startAnonymousChat());
   $("offline-auth-toggle").addEventListener("click", expandOfflineAuth);
   $("auth-signout-button").addEventListener("click", () => void signOut());
   $("auth-clear-memory-button").addEventListener("click", () => void clearMemories());

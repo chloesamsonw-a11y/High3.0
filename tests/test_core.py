@@ -215,6 +215,15 @@ class CoreTests(unittest.TestCase):
         self.assertIn("if (!workerIsActive(statusSnapshot)) return;", app)
         self.assertIn("Requests are saved securely while High3.0 is offline", html)
 
+    def test_guest_chat_is_available_without_email_or_password(self) -> None:
+        root = Path(__file__).parents[1]
+        html = (root / "Website" / "index.html").read_text(encoding="utf-8")
+        app = (root / "Website" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("Chat without an account", html)
+        self.assertIn("signInAnonymously", app)
+        self.assertIn("Guest chat is ready", app)
+        self.assertIn('delete-account-button").hidden = anonymous', app)
+
     def test_browser_dom_references_resolve_to_page_elements(self) -> None:
         root = Path(__file__).parents[1]
         parser = IdCollector()

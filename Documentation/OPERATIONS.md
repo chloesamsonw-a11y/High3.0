@@ -28,7 +28,7 @@ Privacy deletion requests run in a model-independent maintenance step before mod
 
 The schedule is deliberately four-hourly, and each worker is concurrency-serialized, bounded to 12 minutes and five requests, and exits after three idle minutes. The initial workflow does not loop or dispatch additional workflows. GitHub can delay schedule events, and cache misses can incur a large model download on every session. Review Actions minutes, runner billing, cache limits, Supabase database/storage limits, and model-hosting terms before inviting users.
 
-Signed-in users can queue requests even when the worker is offline. The UI states that replies wait for a future scheduled session and are not immediate; job polling starts only when a live worker is verified. Each message is limited to 4,000 characters, with at most three pending jobs per account and 100 globally. Workspaces are 1 GiB per account, with 100 MiB maximum per file. Supabase's project-wide storage allowance may be lower than the sum of account quotas.
+Signed-in or anonymous users can queue requests even when the worker is offline. Anonymous Supabase Auth requires the project setting to be enabled. The UI states that replies wait for a future scheduled session and are not immediate; job polling starts only when a live worker is verified. Each message is limited to 4,000 characters, with at most three pending jobs per account/anonymous identity and 100 globally. Workspaces are 1 GiB per account or anonymous identity, with 100 MiB maximum per file. Supabase's project-wide storage allowance may be lower than the sum of quotas.
 
 ## User data operations
 
